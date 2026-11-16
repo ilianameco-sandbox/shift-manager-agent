@@ -1,0 +1,12 @@
+{
+  "project_endpoint": "${FOUNDRY_PROJECT_ENDPOINT}",
+  "azure_resource_group": "OPG-AGENT",
+  "agent_name": "shiftmanager-hosted",
+  "model_deployment": "gpt-5.4",
+  "judge_deployment": "gpt-5.4",
+  "container_registry": "${AZURE_CONTAINER_REGISTRY}",
+  "variables": {
+    "SEARCH_ENDPOINT": "https://opgagentaisearch.search.windows.net",
+    "SEARCH_INDEX": "shift-manager-v3"
+  }
+}

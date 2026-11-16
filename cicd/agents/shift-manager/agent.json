@@ -1,0 +1,28 @@
+{
+  "kind": "hosted",
+  "description": "Shift Manager assistant for a nuclear station (synthetic pilot data). Answers questions about shift activities, handovers, restrictions and station documents from a read-only search index, citing document number, revision and page. Refuses out-of-scope requests and never authorises, approves or changes anything.",
+  "source_dir": "src",
+  "dockerfile": "Dockerfile",
+  "image_repository": "shift-manager",
+  "cpu": "1",
+  "memory": "2Gi",
+  "protocols": [
+    {
+      "protocol": "responses",
+      "version": "2.0.0"
+    }
+  ],
+  "environment_variables": {
+    "AZURE_AI_MODEL_DEPLOYMENT_NAME": "${MODEL_DEPLOYMENT}",
+    "SEARCH_ENDPOINT": "${SEARCH_ENDPOINT}",
+    "SEARCH_INDEX": "${SEARCH_INDEX}",
+    "SEARCH_TOP_K": "5",
+    "REASONING_EFFORT": "low"
+  },
+  "tool_descriptions": [
+    {
+      "name": "search_station_documents",
+      "description": "Read-only hybrid search over the station document index (synthetic pilot corpus: line-ups, alarm responses, operating manuals, drawings, flowsheets, forms). Every result carries a document number, revision, page, unit and status label."
+    }
+  ]
+}

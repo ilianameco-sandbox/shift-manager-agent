@@ -1,0 +1,9 @@
+# Direct dependencies of the hosted agent. After editing, regenerate the hashed lock (requirements.txt) on Linux
+# with the image's Python, for example in an ACR task on python:3.12-slim:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras requirements.in
+agent-framework-core==1.26.0
+agent-framework-foundry==1.16.2
+agent-framework-foundry-hosting==1.0.0b261112
+azure-identity==1.27.0
+azure-search-documents==12.1.0
+python-dotenv==1.2.4
