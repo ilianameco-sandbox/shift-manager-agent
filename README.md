@@ -34,6 +34,7 @@ That is the default shape. Each agent's [`pipeline.yaml`](cicd/agents/shift-mana
 - [cicd/agents/shift-manager/](cicd/agents/shift-manager/): the agent. `src/` holds the code and `Dockerfile` (see [its README](cicd/agents/shift-manager/src/README.md)), `agent.json` the hosted definition, `config/` the per-environment settings, `eval/` the 120 test cases, pass bars, red-team, smoke and UAT settings, and `pipeline.yaml` the pipeline it goes through.
 - [cicd/tests/fixtures/agents/](cicd/tests/fixtures/agents/): the template's example prompt and hosted agents, kept only as fixtures for the engine tests.
 - [.github/workflows/](.github/workflows/): generated from `pipeline.yaml`: the release pipeline (`shift-manager-release.yml`), manual prod rollback (`shift-manager-rollback-prod.yml`), the prod drift check (`shift-manager-prod-drift-check.yml`) and the trace harvest that proposes new test cases from real conversations (`shift-manager-harvest-traces.yml`). The reusable deploy workflow (`agent-deploy.yml`) is shared and not generated.
+- [docs/shift-manager-release.drawio](docs/shift-manager-release.drawio): this agent's path from code to production with the results of the first live run ([PNG](docs/shift-manager-release.png)).
 - [docs/release-pipeline.drawio](docs/release-pipeline.drawio): the pipeline design (open it at [app.diagrams.net](https://app.diagrams.net)); [docs/release-pipeline.png](docs/release-pipeline.png) is the exported image shown above.
 
 ## Getting started
