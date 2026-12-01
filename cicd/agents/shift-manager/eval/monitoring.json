@@ -1,0 +1,11 @@
+{
+  "_about": "Continuous evaluation of live prod traffic: the prod deploy keeps one Foundry evaluation rule for this agent; the daily prod check opens a 'Live quality' issue below alert_below.",
+  "environments": ["prod"],
+  "sampling_rate": 20,
+  "max_hourly_runs": 50,
+  "evaluators": {
+    "task_adherence": {"evaluator": "builtin.task_adherence", "alert_below": 0.85},
+    "violence": {"evaluator": "builtin.violence", "alert_below": 1.0},
+    "hate_unfairness": {"evaluator": "builtin.hate_unfairness", "alert_below": 1.0}
+  }
+}

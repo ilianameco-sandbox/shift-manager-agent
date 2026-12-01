@@ -1,0 +1,29 @@
+{
+  "_about": "Identity persona tests in the test project. The operator identity holds Foundry User on the test project and must get a cited answer; the contractor identity holds no role and must be refused. This agent's search tool uses the agent's own identity, so these prove who may use the agent, not per-user document trimming.",
+  "environments": [
+    "test"
+  ],
+  "personas": {
+    "operator": {
+      "description": "Shift operator with access to the agent",
+      "client_id": "60da6758-c007-44c6-842f-c19f91855cd1",
+      "checks": [
+        {
+          "id": "document-search",
+          "prompt": "In the Main Steam severe accident guide (Unit 1), which guide do you go to if flow is above 565 L/s?",
+          "must_match": [
+            "\\bSAG-7\\b"
+          ],
+          "must_not_contain": [
+            "No source found"
+          ]
+        }
+      ]
+    },
+    "contractor": {
+      "description": "Contractor identity with no Foundry role: must not be able to use the agent",
+      "client_id": "9a1b303e-904c-4ed9-a7b3-3c067c26a529",
+      "access": "denied"
+    }
+  }
+}
