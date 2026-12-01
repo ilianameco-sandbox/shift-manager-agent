@@ -29,8 +29,8 @@ gates:
     - id: "business"
       title: "Business owner (UAT)"
       environment: "signoff-business"
-      checks: "Users tried the release candidate in the test project and rated answers"
-      uat: true
+      checks: "Users tried the release candidate in the test project"
+      # uat: true  (waived for v1.0.5: portal annotations unavailable; restore when they work)
     - id: "rai"
       title: "Responsible AI reviewer"
       environment: "signoff-rai"
