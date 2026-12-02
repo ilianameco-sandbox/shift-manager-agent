@@ -51,7 +51,10 @@ def build_agent() -> Agent:
         name="shiftmanager-hosted",
         instructions=instructions,
         tools=[search_station_documents],
-        default_options={"store": False, "reasoning": {"effort": settings.reasoning_effort}},
+        # One tool call at a time: with parallel calls on, the model sometimes wraps its searches in a made-up
+        # "multi_tool_use.parallel" call that never runs, then answers "No source found".
+        default_options={"store": False, "reasoning": {"effort": settings.reasoning_effort},
+                         "allow_multiple_tool_calls": False},
     )
 
 
