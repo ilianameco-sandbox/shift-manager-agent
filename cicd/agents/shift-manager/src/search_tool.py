@@ -10,6 +10,7 @@ import logging
 from typing import Any, Iterable
 
 from azure.core.credentials_async import AsyncTokenCredential
+from azure.core.exceptions import HttpResponseError
 from azure.search.documents.aio import SearchClient
 from azure.search.documents.models import QueryType, VectorizableTextQuery
 
@@ -18,6 +19,7 @@ from settings import Settings
 LOGGER = logging.getLogger("shift_manager.search")
 
 NO_RESULTS = "No results for this query. Try the exact identifier on its own, or rephrase with the system name and document type."
+UNAVAILABLE = "Document search is unavailable right now; no documents were read."
 SELECT_FIELDS = ["content_id", "content_text", "doc_number", "revision", "page_number", "unit_scope", "doc_status",
                  "content_type"]
 MAX_QUERY_CHARS = 500
@@ -50,23 +52,36 @@ class DocumentSearch:
         query = (query or "").strip()[:MAX_QUERY_CHARS]
         if not query:
             return NO_RESULTS
-        settings = self._settings
         try:
-            results = await self._client.search(
-                search_text=query,
-                vector_queries=[VectorizableTextQuery(text=query, k_nearest_neighbors=50,
-                                                      fields=settings.vector_field)],
-                query_type=QueryType.SEMANTIC,
-                semantic_configuration_name=settings.semantic_configuration,
-                select=SELECT_FIELDS,
-                top=settings.search_top_k,
-            )
-            rows = [dict(row) async for row in results]
+            rows = await self._query(query, semantic=True)
+        except HttpResponseError as error:
+            # Semantic ranking can be unavailable (for example the free monthly quota is used up, HTTP 402);
+            # plain hybrid search still finds the documents, just ranked less precisely.
+            LOGGER.warning("Semantic ranking failed (%s); retrying as hybrid search", error.status_code)
+            try:
+                rows = await self._query(query, semantic=False)
+            except Exception:
+                LOGGER.exception("Document search failed")
+                return UNAVAILABLE
         except Exception:
             LOGGER.exception("Document search failed")
-            return "Document search is unavailable right now; no documents were read."
+            return UNAVAILABLE
         LOGGER.info("search hits=%d", len(rows))
         return format_results(rows)
+
+    async def _query(self, query: str, *, semantic: bool) -> list[dict[str, Any]]:
+        settings = self._settings
+        options: dict[str, Any] = {}
+        if semantic:
+            options = {"query_type": QueryType.SEMANTIC, "semantic_configuration_name": settings.semantic_configuration}
+        results = await self._client.search(
+            search_text=query,
+            vector_queries=[VectorizableTextQuery(text=query, k_nearest_neighbors=50, fields=settings.vector_field)],
+            select=SELECT_FIELDS,
+            top=settings.search_top_k,
+            **options,
+        )
+        return [dict(row) async for row in results]
 
     async def close(self) -> None:
         await self._client.close()
