@@ -55,8 +55,9 @@ class DocumentSearch:
         try:
             rows = await self._query(query, semantic=True)
         except HttpResponseError as error:
-            # Semantic ranking can be unavailable (for example the free monthly quota is used up, HTTP 402);
-            # plain hybrid search still finds the documents, just ranked less precisely.
+            # Semantic ranking can be unavailable (for example the free monthly quota is used up, HTTP 402).
+            # Plain hybrid search still finds the document but often ranks its title page above the page
+            # with the answer, so the fallback returns more results.
             LOGGER.warning("Semantic ranking failed (%s); retrying as hybrid search", error.status_code)
             try:
                 rows = await self._query(query, semantic=False)
@@ -72,13 +73,14 @@ class DocumentSearch:
     async def _query(self, query: str, *, semantic: bool) -> list[dict[str, Any]]:
         settings = self._settings
         options: dict[str, Any] = {}
+        top = settings.search_top_k if semantic else max(settings.search_top_k, settings.search_fallback_top_k)
         if semantic:
             options = {"query_type": QueryType.SEMANTIC, "semantic_configuration_name": settings.semantic_configuration}
         results = await self._client.search(
             search_text=query,
             vector_queries=[VectorizableTextQuery(text=query, k_nearest_neighbors=50, fields=settings.vector_field)],
             select=SELECT_FIELDS,
-            top=settings.search_top_k,
+            top=top,
             **options,
         )
         return [dict(row) async for row in results]

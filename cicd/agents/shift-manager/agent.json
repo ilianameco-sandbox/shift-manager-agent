@@ -17,6 +17,7 @@
     "SEARCH_ENDPOINT": "${SEARCH_ENDPOINT}",
     "SEARCH_INDEX": "${SEARCH_INDEX}",
     "SEARCH_TOP_K": "5",
+    "SEARCH_FALLBACK_TOP_K": "10",
     "REASONING_EFFORT": "low"
   },
   "tool_descriptions": [

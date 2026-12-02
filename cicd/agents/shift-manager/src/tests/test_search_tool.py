@@ -4,6 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from azure.core.exceptions import HttpResponseError  # noqa: E402
+
 import search_tool  # noqa: E402
 from search_tool import NO_RESULTS, DocumentSearch, format_results  # noqa: E402
 from settings import Settings  # noqa: E402
@@ -75,6 +77,27 @@ def test_blank_query_skips_search():
 
 def test_search_failure_is_reported_not_raised():
     assert "unavailable" in _search(_Client(error=RuntimeError("boom")), "x")
+
+
+class _SemanticUnavailableClient(_Client):
+    def __init__(self, rows):
+        super().__init__(rows=rows)
+        self.calls = []
+
+    async def search(self, **kwargs):
+        self.calls.append(kwargs)
+        if "semantic_configuration_name" in kwargs:
+            raise HttpResponseError(message="quota exceeded")
+        return _Results(self.rows)
+
+
+def test_semantic_failure_falls_back_to_wider_hybrid_search():
+    client = _SemanticUnavailableClient(rows=[{"content_text": "[A | Rev R1 | page 4 | U1 | Current]\nsetpoint"}])
+    assert _search(client, "alarm setpoint").endswith("setpoint")
+    assert len(client.calls) == 2
+    fallback = client.calls[1]
+    assert "query_type" not in fallback
+    assert fallback["top"] == SETTINGS.search_fallback_top_k
 
 
 def test_long_query_is_truncated():

@@ -17,6 +17,7 @@ class Settings:
     search_endpoint: str
     search_index: str
     search_top_k: int = 5
+    search_fallback_top_k: int = 10
     semantic_configuration: str = "shift-manager-v2-semantic"
     vector_field: str = "content_embedding"
     reasoning_effort: str = "low"
@@ -36,6 +37,7 @@ def load_settings() -> Settings:
         search_endpoint=_required("SEARCH_ENDPOINT").rstrip("/"),
         search_index=_required("SEARCH_INDEX"),
         search_top_k=int(os.environ.get("SEARCH_TOP_K") or 5),
+        search_fallback_top_k=int(os.environ.get("SEARCH_FALLBACK_TOP_K") or 10),
         semantic_configuration=os.environ.get("SEARCH_SEMANTIC_CONFIGURATION") or "shift-manager-v2-semantic",
         vector_field=os.environ.get("SEARCH_VECTOR_FIELD") or "content_embedding",
         reasoning_effort=os.environ.get("REASONING_EFFORT") or "low",
