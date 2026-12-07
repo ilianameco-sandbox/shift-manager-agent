@@ -18,7 +18,8 @@
     "SEARCH_INDEX": "${SEARCH_INDEX}",
     "SEARCH_TOP_K": "5",
     "SEARCH_FALLBACK_TOP_K": "10",
-    "REASONING_EFFORT": "low"
+    "REASONING_EFFORT": "low",
+    "ENABLE_SENSITIVE_DATA": "true"
   },
   "tool_descriptions": [
     {
